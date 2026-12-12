@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#28172f" />
+  <meta name="description" content="A little birthday universe made with love." />
+  <title>A Little Universe of You ♡</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&family=Great+Vibes&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <meta name="apple-mobile-web-app-title" content="A Little Universe of You" />
+  <link rel="stylesheet" href="styles.css" />
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script defer src="script.js"></script>
+</head>
+<body>
+  <div class="page-grain" aria-hidden="true"></div>
+  <div class="floating-hearts" aria-hidden="true">
+    <span>♡</span><span>✦</span><span>♡</span><span>✧</span><span>♡</span><span>✦</span>
+  </div>
+
+  <header class="site-header">
+    <a class="brand" href="#home" aria-label="Back to the beginning">
+      <span class="brand-mark">♡</span>
+      <span>a little universe <i>of you</i></span>
+    </a>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a href="#letter">The letter</a>
+      <a href="#reasons">Reasons</a>
+      <a href="#moments">Our moments</a>
+      <a href="#little-wish">Make a wish</a>
+    </nav>
+    <button class="music-button" id="musicToggle" type="button" aria-label="Play our song">
+      <span class="music-dot"></span><span id="musicLabel">Our song</span>
+    </button>
+  </header>
+
+  <main>
+    <section class="hero" id="home">
+      <div class="hero-stars" aria-hidden="true"></div>
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="eyebrow-line"></span> A DAY AS LOVELY AS YOU <span class="eyebrow-line"></span></p>
+        <h1>The world got<br />a little more <em>beautiful</em><br />the day you arrived.</h1>
+        <p class="hero-subtitle">Today, every little star is celebrating <span data-her-name>my favourite person</span>.</p>
+        <div class="hero-actions">
+          <a class="button button-light" href="#letter">Open your surprise <span>↗</span></a>
+          <a class="text-link" href="#moments">Wander through our memories <span>↓</span></a>
+        </div>
+        <div class="hero-footnote"><span class="tiny-heart">♥</span> Made with a whole lot of love, just for you</div>
+      </div>
+      <div class="hero-art" aria-label="A photo frame waiting for your favourite picture">
+        <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+        <div class="hero-spark spark-one">✦</div><div class="hero-spark spark-two">✧</div><div class="hero-spark spark-three">♡</div>
+        <div class="hero-photo-frame">
+          <div class="hero-photo" data-placeholder="Your favourite photo goes here">
+            <img src="images/hero.jpg" alt="A favourite photograph of the birthday girl" onerror="this.remove()" />
+            <div class="photo-placeholder"><span>♡</span><small>YOUR FAVOURITE PHOTO</small></div>
+          </div>
+          <div class="photo-caption">the prettiest part of my story</div>
+        </div>
+        <div class="floating-note note-top">you are my<br /><i>once in a lifetime</i></div>
+        <div class="floating-note note-bottom"><span>✿</span> endlessly adored</div>
+      </div>
+      <a class="scroll-cue" href="#celebration" aria-label="Scroll down"><span></span> SCROLL INTO THE MAGIC</a>
+    </section>
+
+    <section class="intro-section section-pad" id="celebration">
+      <div class="section-kicker">A little note before the confetti</div>
+      <p class="intro-statement">Some people make the world feel warmer just by <em>being in it.</em> You are that person for me.</p>
+      <div class="intro-bottom"><span>♡</span><p>So today, we're celebrating your smile, your softness, your strength, your laugh, and every beautiful little thing that makes you <b>you</b>.</p><span>♡</span></div>
+    </section>
+
+    <section class="letter-section section-pad" id="letter">
+      <div class="section-heading reveal">
+        <p class="eyebrow dark-eyebrow">FROM MY HEART TO YOURS</p>
+        <h2>A letter for <em>you.</em></h2>
+        <p>Because a birthday deserves more than just the words “happy birthday”.</p>
+      </div>
+      <div class="letter-wrap reveal">
+        <div class="letter-side-note">A keepsake<br />for your heart <span>♡</span></div>
+        <article class="letter-card" id="letterCard">
+          <div class="letter-topline"><span>WITH ALL MY LOVE</span><span>♡</span></div>
+          <div class="letter-seal">L</div>
+          <p class="letter-greeting">My dear <span data-her-name>beautiful</span>,</p>
+          <div class="letter-body">
+            <p>Today is your day, but somehow I feel like I’m the one receiving a gift. The world was given you on this day, and I get to be grateful that our paths crossed.</p>
+            <p>I hope this new chapter brings you gentle mornings, answered prayers, unexpected joy, brave dreams, and a thousand reasons to smile. I hope you never forget how special you are, how much light you carry, and how deeply you deserve to be loved.</p>
+            <p>When life gets loud, I hope you remember that you are enough. When the days are beautiful, I hope you enjoy every second. And whenever you need a reminder, come back to this little corner of the internet and remember: someone is cheering for you, choosing you, and wishing the sweetest things for your heart.</p>
+          </div>
+          <p class="letter-signoff">Happy birthday, my sunshine.</p>
+          <p class="signature" data-your-name>Your favourite person</p>
+          <div class="letter-footer"><span>SEALED WITH A KISS</span><span>✦ ✧ ✦</span></div>
+        </article>
+        <div class="letter-side-quote">“You make ordinary<br />moments feel like<br /><i>magic.</i>”</div>
+      </div>
+    </section>
+
+    <section class="reasons-section section-pad" id="reasons">
+      <div class="section-heading reveal">
+        <p class="eyebrow">A FEW OF A MILLION</p>
+        <h2>Little reasons I <em>adore you.</em></h2>
+        <p>Tap each note. There is always another reason.</p>
+      </div>
+      <div class="reasons-grid">
+        <button class="reason-card reveal" type="button"><span class="reason-number">01</span><span class="reason-icon">☼</span><strong>Your smile</strong><span class="reason-detail">It has a way of making even the longest day feel lighter.</span><span class="reason-hint">TAP TO READ ↗</span></button>
+        <button class="reason-card reveal" type="button"><span class="reason-number">02</span><span class="reason-icon">✿</span><strong>Your heart</strong><span class="reason-detail">The kindness you give so naturally is one of your rarest beauties.</span><span class="reason-hint">TAP TO READ ↗</span></button>
+        <button class="reason-card reveal" type="button"><span class="reason-number">03</span><span class="reason-icon">☾</span><strong>Your little ways</strong><span class="reason-detail">The tiny things you do are the things I remember most.</span><span class="reason-hint">TAP TO READ ↗</span></button>
+        <button class="reason-card reveal" type="button"><span class="reason-number">04</span><span class="reason-icon">✧</span><strong>Your courage</strong><span class="reason-detail">You keep becoming, keep trying, and keep shining. I admire you.</span><span class="reason-hint">TAP TO READ ↗</span></button>
+        <button class="reason-card reveal" type="button"><span class="reason-number">05</span><span class="reason-icon">♡</span><strong>Your laugh</strong><span class="reason-detail">A sound I would happily hear a thousand times over.</span><span class="reason-hint">TAP TO READ ↗</span></button>
+        <button class="reason-card reveal" type="button"><span class="reason-number">06</span><span class="reason-icon">∞</span><strong>Simply being you</strong><span class="reason-detail">No grand reason needed. You are you, and that is more than enough.</span><span class="reason-hint">TAP TO READ ↗</span></button>
+      </div>
+      <p class="reasons-footnote">And these are only six. I could fill the whole sky. <span>♡</span></p>
+    </section>
+
+    <section class="moments-section section-pad" id="moments">
+      <div class="section-heading reveal">
+        <p class="eyebrow dark-eyebrow">THE LITTLE THINGS BECOME THE BIG THINGS</p>
+        <h2>Our moments, <em>framed forever.</em></h2>
+        <p>Replace these spaces with the photographs that tell your story.</p>
+      </div>
+      <div class="gallery-grid">
+        <figure class="gallery-item gallery-tall reveal"><div class="gallery-photo" style="--placeholder:#e9b9bd"><img src="images/moment-01.jpg" alt="A favourite memory together" onerror="this.remove()"><span class="gallery-placeholder">♡</span></div><figcaption><span>01 / THE BEGINNING</span><b>One of my favourite days</b></figcaption></figure>
+        <figure class="gallery-item reveal"><div class="gallery-photo" style="--placeholder:#d5b6c9"><img src="images/moment-02.jpg" alt="A joyful memory" onerror="this.remove()"><span class="gallery-placeholder">✿</span></div><figcaption><span>02 / YOUR SMILE</span><b>My favourite view</b></figcaption></figure>
+        <figure class="gallery-item reveal"><div class="gallery-photo" style="--placeholder:#e8c9a9"><img src="images/moment-03.jpg" alt="A special moment" onerror="this.remove()"><span class="gallery-placeholder">✧</span></div><figcaption><span>03 / THE LITTLE THINGS</span><b>Moments I keep close</b></figcaption></figure>
+        <figure class="gallery-item reveal"><div class="gallery-photo" style="--placeholder:#c6c8d9"><img src="images/moment-04.jpg" alt="A beautiful memory" onerror="this.remove()"><span class="gallery-placeholder">☾</span></div><figcaption><span>04 / OUR ADVENTURES</span><b>Anywhere with you</b></figcaption></figure>
+        <figure class="gallery-item gallery-wide reveal"><div class="gallery-photo" style="--placeholder:#d8b7a8"><img src="images/moment-05.jpg" alt="A favourite photograph" onerror="this.remove()"><span class="gallery-placeholder">∞</span></div><figcaption><span>05 / ALWAYS AND AGAIN</span><b>To many more memories</b></figcaption></figure>
+      </div>
+      <div class="gallery-note"><span>♡</span> Every picture has a thousand words. These are just a few of mine.</div>
+    </section>
+
+    <section class="timeline-section section-pad">
+      <div class="section-heading reveal">
+        <p class="eyebrow">A STORY STILL UNFOLDING</p>
+        <h2>Little chapters of <em>us.</em></h2>
+        <p>Make these milestones your own. The best chapters are still ahead.</p>
+      </div>
+      <div class="timeline">
+        <article class="timeline-item reveal"><div class="timeline-marker">01</div><div class="timeline-copy"><span>THE FIRST HELLO</span><h3>When our story began</h3><p>Somehow, one ordinary moment became a memory I never wanted to forget.</p></div><div class="timeline-date">A BEAUTIFUL BEGINNING</div></article>
+        <article class="timeline-item reveal"><div class="timeline-marker">02</div><div class="timeline-copy"><span>THE LITTLE MOMENTS</span><h3>All the reasons to smile</h3><p>The talks, the laughter, the silly moments, and the memories that quietly became priceless.</p></div><div class="timeline-date">MY FAVOURITE DETAILS</div></article>
+        <article class="timeline-item reveal"><div class="timeline-marker">03</div><div class="timeline-copy"><span>WHAT COMES NEXT</span><h3>A thousand more tomorrows</h3><p>More places to see, more dreams to cheer for, and more beautiful moments to celebrate.</p></div><div class="timeline-date">TO BE CONTINUED…</div></article>
+      </div>
+    </section>
+
+    <section class="wish-section section-pad" id="little-wish">
+      <div class="wish-glow" aria-hidden="true"></div>
+      <div class="wish-content reveal">
+        <p class="eyebrow">MAKE A WISH, BIRTHDAY GIRL</p>
+        <h2>One little wish<br />for your <em>beautiful year.</em></h2>
+        <p>Close your eyes, think of something wonderful, and tap the button when you're ready.</p>
+        <div class="cake-wrap" aria-label="A birthday cake with a candle"><div class="cake-candle"><span class="flame" id="candleFlame"></span></div><div class="cake-top"></div><div class="cake-layer cake-layer-one"></div><div class="cake-layer cake-layer-two"></div><div class="cake-plate"></div></div>
+        <button class="button button-gold" id="wishButton" type="button">I made a wish <span>✦</span></button>
+        <p class="wish-response" id="wishResponse" aria-live="polite">May this year be as extraordinary as your heart. ♡</p>
+      </div>
+      <div class="wish-side-script">dream big,<br /><i>shine brighter</i></div>
+    </section>
+
+    <section class="qr-section section-pad" id="share">
+      <div class="qr-copy reveal">
+        <p class="eyebrow dark-eyebrow">A LITTLE GIFT THAT TRAVELS</p>
+        <h2>Keep this little<br /><em>universe close.</em></h2>
+        <p>Once this page is live, scan the code with your phone and this birthday surprise will open wherever you are.</p>
+        <button class="text-link qr-copy-button" id="copyLink" type="button">Copy this page's link <span>↗</span></button>
+        <p class="qr-status" id="qrStatus">This preview uses a local address. After publishing on GitHub Pages, the code will point to your live website.</p>
+        <p class="creator-note">Thoughtfully imagined, designed and created by <strong>Lehi Daniel</strong> — with love, just for you.</p>
+      </div>
+      <div class="qr-card reveal">
+        <div class="qr-card-top"><span>FOR YOU, ALWAYS</span><span>♡</span></div>
+        <div class="qr-frame"><div id="qrcode" aria-label="QR code linking to this birthday website"></div><div class="qr-fallback" id="qrFallback">♡</div></div>
+        <p class="qr-caption">SCAN TO OPEN YOUR SURPRISE</p>
+        <p class="qr-url" id="qrUrl">PUBLISH TO CREATE YOUR LIVE QR</p>
+        <p class="qr-publish-hint" id="qrPublishHint">YOUR LIVE LINK WILL APPEAR HERE AFTER PUBLISHING</p>
+        <button class="qr-download" id="downloadQr" type="button" disabled>DOWNLOAD QR CODE ↓</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-heart">♡</div>
+    <p class="footer-script">To you, with all my love.</p>
+    <p class="footer-small">HAPPY BIRTHDAY <span data-her-name>BEAUTIFUL</span> · MADE WITH LOVE <span>♥</span></p>
+    <p class="footer-credit">A birthday surprise created by <strong>Lehi Daniel</strong> · © 2026 Lehi Daniel</p>
+    <a href="#home" class="back-top">BACK TO THE STARS ↑</a>
+  </footer>
+
+  <audio id="ourSong" preload="none" src="music/our-song.mp3"></audio>
+  <button class="back-to-top" id="backToTop" type="button" aria-label="Scroll back to the top" title="Back to the top"><span aria-hidden="true">↑</span></button>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="lightbox" id="lightbox" aria-hidden="true"><button class="lightbox-close" id="lightboxClose" type="button" aria-label="Close photograph">×</button><img id="lightboxImage" src="" alt="Expanded memory" /></div>
+</body>
+</html>

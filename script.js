@@ -57,40 +57,58 @@ const setupReasons = () => {
 };
 
 const createWishStars = (button) => {
-  const symbols = ['✦', '✧', '★', '✩', '✷', '✹', '✴', '⋆', '❋', '✨'];
+  const symbols = ['✦', '✧', '★', '✩', '✷', '✹', '✴', '⋆', '❋', '✨', '✵', '♡'];
   const colours = [
     '#ffd166', '#ff8fab', '#c8a2ff', '#8bd3ff', '#a7f3d0',
-    '#ffb86b', '#f7a8d8', '#fff1a8', '#b8c0ff', '#ffffff'
+    '#ffb86b', '#f7a8d8', '#fff1a8', '#b8c0ff', '#ffffff',
+    '#ff79c6', '#9be7ff', '#c3f584', '#e6a8ff'
   ];
   const bounds = button.getBoundingClientRect();
   const originX = bounds.left + bounds.width / 2;
   const originY = bounds.top + bounds.height / 2;
+  const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+  const count = reducedMotion ? 42 : 112;
   const maxDistance = Math.min(Math.max(window.innerWidth * 0.58, 220), 520);
 
-  // A generous, colourful starburst that blooms out from the wish button.
-  for (let i = 0; i < 112; i += 1) {
+  // Use the Web Animations API so the effect is not lost when a browser
+  // applies a CSS reduced-motion override to stylesheet keyframes.
+  for (let i = 0; i < count; i += 1) {
     const star = document.createElement('span');
-    const angle = (Math.PI * 2 * i / 112) + (Math.random() - 0.5) * 0.22;
-    const distance = 75 + Math.random() * maxDistance;
+    const angle = (Math.PI * 2 * i / count) + (Math.random() - 0.5) * 0.22;
+    const distance = reducedMotion ? 24 + Math.random() * 48 : 75 + Math.random() * maxDistance;
     const driftX = Math.cos(angle) * distance;
     const driftY = Math.sin(angle) * distance;
+    const spin = Math.random() * 680 - 340;
+    const duration = reducedMotion ? 1500 : 4300 + Math.random() * 1900;
+    const delay = reducedMotion ? Math.random() * 120 : Math.random() * 650;
 
     star.className = 'wish-star';
     star.textContent = symbols[Math.floor(Math.random() * symbols.length)];
     star.style.left = `${originX}px`;
     star.style.top = `${originY}px`;
     star.style.color = colours[Math.floor(Math.random() * colours.length)];
-    star.style.fontSize = `${11 + Math.random() * 22}px`;
-    star.style.setProperty('--star-x', `${driftX}px`);
-    star.style.setProperty('--star-y', `${driftY}px`);
-    star.style.setProperty('--star-spin', `${Math.random() * 680 - 340}deg`);
-    star.style.animationDelay = `${Math.random() * 0.7}s`;
-    star.style.animationDuration = `${4.1 + Math.random() * 1.9}s`;
+    star.style.fontSize = `${12 + Math.random() * 23}px`;
+    star.style.textShadow = '0 0 8px currentColor, 0 0 18px currentColor, 0 0 30px currentColor';
     document.body.appendChild(star);
-    window.setTimeout(() => star.remove(), 6800);
+
+    const animation = star.animate([
+      { opacity: 0, transform: 'translate(-50%, -50%) scale(.12) rotate(0deg)', filter: 'blur(1.5px)' },
+      { opacity: 1, transform: 'translate(-50%, -50%) scale(1.18) rotate(35deg)', filter: 'blur(0px)', offset: 0.14 },
+      { opacity: 0.96, transform: `translate(calc(-50% + ${driftX * 0.58}px), calc(-50% + ${driftY * 0.58}px)) scale(.9) rotate(${spin * 0.55}deg)`, offset: 0.64 },
+      { opacity: 0, transform: `translate(calc(-50% + ${driftX}px), calc(-50% + ${driftY}px)) scale(.22) rotate(${spin}deg)`, filter: 'blur(1px)' }
+    ], {
+      duration,
+      delay,
+      easing: 'cubic-bezier(.16,.72,.24,1)',
+      fill: 'forwards'
+    });
+
+    window.setTimeout(() => {
+      animation.cancel();
+      star.remove();
+    }, duration + delay + 250);
   }
 };
-
 const setupWish = () => {
   const button = document.getElementById('wishButton');
   const flame = document.getElementById('candleFlame');

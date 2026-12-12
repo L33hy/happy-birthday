@@ -33,6 +33,48 @@ async function signSession(expiresAt, env) {
   return base64UrlEncode(new Uint8Array(signature));
 }
 
+// A signed, short-lived form token protects the login POST from cross-site requests.
+// Unlike a strict Origin equality check, this works across Cloudflare host aliases.
+async function createCsrfToken(env) {
+  const issuedAt = Math.floor(Date.now() / 1000);
+  const nonce = base64UrlEncode(crypto.getRandomValues(new Uint8Array(24)));
+  const payload = `${issuedAt}.${nonce}`;
+  const key = await crypto.subtle.importKey(
+    'raw',
+    encoder.encode(env.SESSION_SECRET),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign']
+  );
+  const signature = await crypto.subtle.sign('HMAC', key, encoder.encode(`birthday-csrf:v1:${payload}`));
+  return `${payload}.${base64UrlEncode(new Uint8Array(signature))}`;
+}
+
+async function verifyCsrfToken(token, env) {
+  if (typeof token !== 'string' || token.length > 256) return false;
+  const parts = token.split('.');
+  if (parts.length !== 3) return false;
+  const [issuedAtText, nonce, suppliedSignature] = parts;
+  if (!/^\d{10}$/.test(issuedAtText) || !/^[A-Za-z0-9_-]{32}$/.test(nonce)) return false;
+  if (!/^[A-Za-z0-9_-]{43}$/.test(suppliedSignature)) return false;
+
+  const issuedAt = Number(issuedAtText);
+  const now = Math.floor(Date.now() / 1000);
+  const maxAgeSeconds = 20 * 60;
+  if (!Number.isSafeInteger(issuedAt) || issuedAt > now + 60 || now - issuedAt > maxAgeSeconds) return false;
+
+  const payload = `${issuedAtText}.${nonce}`;
+  const key = await crypto.subtle.importKey(
+    'raw',
+    encoder.encode(env.SESSION_SECRET),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign']
+  );
+  const expected = await crypto.subtle.sign('HMAC', key, encoder.encode(`birthday-csrf:v1:${payload}`));
+  return constantTimeEqual(suppliedSignature, base64UrlEncode(new Uint8Array(expected)));
+}
+
 function getCookie(request, name) {
   const cookieHeader = request.headers.get('Cookie') || '';
   for (const part of cookieHeader.split(';')) {
@@ -79,13 +121,14 @@ function loginResponse(page, status = 200, extraHeaders = {}) {
   return new Response(page.html, { status, headers });
 }
 
-function loginPage({ error = '', missingConfiguration = false } = {}) {
+function loginPage({ error = '', missingConfiguration = false, csrfToken = '' } = {}) {
   const nonce = base64UrlEncode(crypto.getRandomValues(new Uint8Array(18)));
   const message = missingConfiguration
     ? 'This private birthday page is being prepared. Please try again soon.'
     : error;
   const form = missingConfiguration ? '' : `
     <form action="/_auth/login" method="post" class="login-form">
+      <input type="hidden" name="csrf" value="${csrfToken}" />
       <label for="password">Your secret password</label>
       <div class="input-wrap">
         <input id="password" name="password" type="password" autocomplete="current-password"
@@ -118,10 +161,10 @@ function loginPage({ error = '', missingConfiguration = false } = {}) {
   <title>A little secret awaits ♡</title>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&family=Great+Vibes&display=swap');
-    *{box-sizing:border-box}html{min-height:100%;background:#21152a;overflow-x:hidden}body{margin:0;min-height:100vh;min-height:100svh;display:flex;align-items:center;justify-content:center;padding:max(28px,env(safe-area-inset-top)) 18px max(28px,env(safe-area-inset-bottom));color:#fff7f0;font-family:'DM Sans',Arial,sans-serif;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;background:radial-gradient(ellipse at 18% 14%,rgba(173,102,139,.26),transparent 34%),radial-gradient(ellipse at 82% 83%,rgba(206,160,116,.16),transparent 32%),linear-gradient(135deg,#1c1425,#38233e 54%,#4b2c45)}
+    *{box-sizing:border-box}html{min-height:100%;background:#21152a;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch}body{margin:0;min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:max(28px,env(safe-area-inset-top)) 18px max(28px,env(safe-area-inset-bottom));color:#fff7f0;font-family:'DM Sans',Arial,sans-serif;overflow:visible;overscroll-behavior-y:auto;background:radial-gradient(ellipse at 18% 14%,rgba(173,102,139,.26),transparent 34%),radial-gradient(ellipse at 82% 83%,rgba(206,160,116,.16),transparent 32%),linear-gradient(135deg,#1c1425,#38233e 54%,#4b2c45)}@supports(min-height:100dvh){body{min-height:100dvh}}
     body:before,body:after{content:'✦';position:fixed;color:rgba(255,226,231,.34);font-size:22px;animation:twinkle 3.4s ease-in-out infinite}body:before{top:13%;left:13%}body:after{right:14%;bottom:14%;font-size:30px;animation-delay:1.2s}
     .orb{position:fixed;width:320px;height:320px;border-radius:50%;filter:blur(2px);border:1px solid rgba(255,225,232,.12);box-shadow:0 0 90px rgba(222,157,183,.08),inset 0 0 70px rgba(222,157,183,.06);pointer-events:none}.orb.one{top:-190px;right:-110px}.orb.two{bottom:-225px;left:-140px;width:430px;height:430px}
-    .panel{position:relative;flex:0 0 auto;margin:auto;width:min(100%,460px);padding:clamp(30px,7vw,56px) clamp(24px,7vw,58px) 38px;text-align:center;border:1px solid rgba(255,235,232,.24);border-radius:6px;background:linear-gradient(145deg,rgba(255,255,255,.105),rgba(255,255,255,.035));box-shadow:0 30px 100px rgba(8,4,14,.35),inset 0 1px 0 rgba(255,255,255,.12);backdrop-filter:blur(18px);animation:arrive 1.15s cubic-bezier(.2,.75,.2,1) both}
+    .panel{position:relative;width:min(100%,460px);margin:0 auto;padding:clamp(30px,7vw,56px) clamp(24px,7vw,58px) 38px;text-align:center;border:1px solid rgba(255,235,232,.24);border-radius:6px;background:linear-gradient(145deg,rgba(255,255,255,.105),rgba(255,255,255,.035));box-shadow:0 30px 100px rgba(8,4,14,.35),inset 0 1px 0 rgba(255,255,255,.12);backdrop-filter:blur(18px);animation:arrive 1.15s cubic-bezier(.2,.75,.2,1) both}
     .seal{width:58px;height:58px;margin:0 auto 22px;display:grid;place-items:center;border:1px solid rgba(239,190,203,.68);border-radius:50%;color:#f2bfd0;font:32px 'Cormorant Garamond',Georgia,serif;box-shadow:0 0 30px rgba(226,158,187,.15)}
     .eyebrow{margin:0 0 14px;color:#e9bac9;font-size:9px;font-weight:600;letter-spacing:.25em;text-transform:uppercase}.headline{margin:0;color:#fff5ef;font:500 clamp(42px,10vw,57px)/.98 'Cormorant Garamond',Georgia,serif;letter-spacing:-.025em}.headline em{color:#f1bfd0;font-weight:500}.sub{max-width:310px;margin:18px auto 26px;color:rgba(255,241,235,.76);font:italic 19px/1.5 'Cormorant Garamond',Georgia,serif}.login-form{text-align:left}.login-form label{display:block;margin:0 0 9px;color:#f4dbe2;font-size:10px;letter-spacing:.13em;text-transform:uppercase}.input-wrap{position:relative}.input-wrap input{width:100%;height:52px;padding:0 46px 0 16px;border:1px solid rgba(245,216,226,.35);border-radius:3px;outline:none;background:rgba(20,12,27,.32);color:#fff8f2;font:14px 'DM Sans',Arial,sans-serif;transition:border-color .25s,box-shadow .25s}.input-wrap input::placeholder{color:rgba(255,239,239,.43)}.input-wrap input:focus{border-color:#e8b6c8;box-shadow:0 0 0 3px rgba(232,182,200,.12)}.password-toggle{position:absolute;top:50%;right:9px;transform:translateY(-50%);width:36px;height:36px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:transparent;color:#e7b2c4;cursor:pointer;transition:background .2s,color .2s}.password-toggle:hover{background:rgba(232,182,200,.12);color:#ffe2ec}.password-toggle:focus-visible{outline:2px solid #e8b6c8;outline-offset:2px}.password-toggle svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.password-toggle svg[hidden]{display:none}
     .login-form button[type="submit"]{width:100%;height:52px;margin-top:14px;border:0;border-radius:3px;background:linear-gradient(105deg,#e9c19b,#e3aebe 52%,#cc91a8);color:#38233e;font:600 10px 'DM Sans',Arial,sans-serif;letter-spacing:.15em;text-transform:uppercase;cursor:pointer;box-shadow:0 10px 26px rgba(8,4,14,.2);transition:transform .25s,filter .25s,box-shadow .25s}.login-form button[type="submit"]:hover{transform:translateY(-2px);filter:brightness(1.06);box-shadow:0 14px 30px rgba(8,4,14,.28)}.login-form button[type="submit"] span{margin-left:7px;font-size:16px}.message{margin:16px 0 0;color:#ffd3db;font-size:12px;line-height:1.6}.credit{margin:30px 0 0;color:rgba(255,236,231,.47);font-size:8px;letter-spacing:.18em;text-transform:uppercase}.credit b{color:#e8b6c8;font-weight:600}.whisper{margin:12px 0 0;color:rgba(255,236,231,.52);font:italic 18px 'Great Vibes',cursive}
@@ -204,26 +247,43 @@ export default {
     }
 
     if (url.pathname === '/_auth/login' && request.method === 'POST') {
-      const origin = request.headers.get('Origin');
-      if (origin && origin !== url.origin) {
-        return loginResponse(loginPage({ error: 'That request could not be verified. Please try again.' }), 403);
-      }
-
       let submittedPassword = '';
+      let submittedCsrf = '';
       try {
         const contentLength = Number(request.headers.get('Content-Length') || '0');
         if (contentLength > 4096) {
-          return loginResponse(loginPage({ error: 'Please enter your password and try again.' }), 413);
+          return loginResponse(loginPage({
+            error: 'Please enter your password and try again.',
+            csrfToken: await createCsrfToken(env)
+          }), 413);
         }
         const form = await request.formData();
         const value = form.get('password');
+        const csrfValue = form.get('csrf');
         if (typeof value === 'string' && value.length <= 256) submittedPassword = value;
+        if (typeof csrfValue === 'string') submittedCsrf = csrfValue;
       } catch {
-        return loginResponse(loginPage({ error: 'Please enter your password and try again.' }), 400);
+        return loginResponse(loginPage({
+          error: 'Please refresh the page and try again.',
+          csrfToken: await createCsrfToken(env)
+        }), 400);
+      }
+
+      // Do not compare Origin to request.url: Cloudflare host aliases can make those
+      // values differ even for a legitimate same-site form submission. The signed,
+      // time-limited CSRF token below verifies that the form came from our login page.
+      if (!(await verifyCsrfToken(submittedCsrf, env))) {
+        return loginResponse(loginPage({
+          error: 'That request could not be verified. Please refresh and try again.',
+          csrfToken: await createCsrfToken(env)
+        }), 403);
       }
 
       if (!constantTimeEqual(submittedPassword, env.SITE_PASSWORD)) {
-        return loginResponse(loginPage({ error: 'That is not quite right, lovely. Please try again. ♡' }), 401, {
+        return loginResponse(loginPage({
+          error: 'That is not quite right, lovely. Please try again. ♡',
+          csrfToken: await createCsrfToken(env)
+        }), 401, {
           'Set-Cookie': cookieToClear()
         });
       }
@@ -254,7 +314,7 @@ export default {
     }
 
     if (!authenticated) {
-      return loginResponse(loginPage(), 200, { 'Set-Cookie': cookieToClear() });
+      return loginResponse(loginPage({ csrfToken: await createCsrfToken(env) }), 200, { 'Set-Cookie': cookieToClear() });
     }
 
     if (request.method !== 'GET' && request.method !== 'HEAD') {

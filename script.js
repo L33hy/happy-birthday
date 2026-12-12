@@ -56,19 +56,38 @@ const setupReasons = () => {
   });
 };
 
-const createConfetti = () => {
-  const symbols = ['♡', '✦', '✧', '♥', '❀'];
-  for (let i = 0; i < 34; i += 1) {
-    const piece = document.createElement('span');
-    piece.className = 'confetti-heart';
-    piece.textContent = symbols[Math.floor(Math.random() * symbols.length)];
-    piece.style.left = `${Math.random() * 100}vw`;
-    piece.style.top = `${-10 - Math.random() * 25}px`;
-    piece.style.fontSize = `${12 + Math.random() * 18}px`;
-    piece.style.animationDelay = `${Math.random() * 0.55}s`;
-    piece.style.animationDuration = `${1.7 + Math.random() * 1.2}s`;
-    document.body.appendChild(piece);
-    window.setTimeout(() => piece.remove(), 3500);
+const createWishStars = (button) => {
+  const symbols = ['✦', '✧', '★', '✩', '✷', '✹', '✴', '⋆', '❋', '✨'];
+  const colours = [
+    '#ffd166', '#ff8fab', '#c8a2ff', '#8bd3ff', '#a7f3d0',
+    '#ffb86b', '#f7a8d8', '#fff1a8', '#b8c0ff', '#ffffff'
+  ];
+  const bounds = button.getBoundingClientRect();
+  const originX = bounds.left + bounds.width / 2;
+  const originY = bounds.top + bounds.height / 2;
+  const maxDistance = Math.min(Math.max(window.innerWidth * 0.58, 220), 520);
+
+  // A generous, colourful starburst that blooms out from the wish button.
+  for (let i = 0; i < 112; i += 1) {
+    const star = document.createElement('span');
+    const angle = (Math.PI * 2 * i / 112) + (Math.random() - 0.5) * 0.22;
+    const distance = 75 + Math.random() * maxDistance;
+    const driftX = Math.cos(angle) * distance;
+    const driftY = Math.sin(angle) * distance;
+
+    star.className = 'wish-star';
+    star.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+    star.style.left = `${originX}px`;
+    star.style.top = `${originY}px`;
+    star.style.color = colours[Math.floor(Math.random() * colours.length)];
+    star.style.fontSize = `${11 + Math.random() * 22}px`;
+    star.style.setProperty('--star-x', `${driftX}px`);
+    star.style.setProperty('--star-y', `${driftY}px`);
+    star.style.setProperty('--star-spin', `${Math.random() * 680 - 340}deg`);
+    star.style.animationDelay = `${Math.random() * 0.7}s`;
+    star.style.animationDuration = `${4.1 + Math.random() * 1.9}s`;
+    document.body.appendChild(star);
+    window.setTimeout(() => star.remove(), 6800);
   }
 };
 
@@ -83,7 +102,8 @@ const setupWish = () => {
     response.textContent = 'Wish made. May every beautiful thing find its way to you. ♡';
     button.innerHTML = 'Wish sent to the stars <span>✦</span>';
     button.disabled = true;
-    createConfetti();
+    document.querySelector('.wish-section')?.classList.add('is-wished');
+    createWishStars(button);
   });
 };
 

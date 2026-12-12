@@ -63,7 +63,8 @@ function cookieToClear() {
   return `${COOKIE_NAME}=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0`;
 }
 
-function loginResponse(html, status = 200, extraHeaders = {}) {
+function loginResponse(page, status = 200, extraHeaders = {}) {
+  const nonce = page.nonce;
   const headers = new Headers({
     'Content-Type': 'text/html; charset=utf-8',
     'Cache-Control': 'no-store, private, max-age=0',
@@ -72,13 +73,14 @@ function loginResponse(html, status = 200, extraHeaders = {}) {
     'X-Frame-Options': 'DENY',
     'Referrer-Policy': 'no-referrer',
     'X-Robots-Tag': 'noindex, nofollow, noarchive',
-    'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
+    'Content-Security-Policy': `default-src 'none'; script-src 'nonce-${nonce}'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; form-action 'self'; base-uri 'none'; frame-ancestors 'none'`,
     ...extraHeaders
   });
-  return new Response(html, { status, headers });
+  return new Response(page.html, { status, headers });
 }
 
 function loginPage({ error = '', missingConfiguration = false } = {}) {
+  const nonce = base64UrlEncode(crypto.getRandomValues(new Uint8Array(18)));
   const message = missingConfiguration
     ? 'This private birthday page is being prepared. Please try again soon.'
     : error;
@@ -87,14 +89,25 @@ function loginPage({ error = '', missingConfiguration = false } = {}) {
       <label for="password">Your secret password</label>
       <div class="input-wrap">
         <input id="password" name="password" type="password" autocomplete="current-password"
-          placeholder="Enter your special password" required maxlength="256" autofocus />
-        <span aria-hidden="true">♡</span>
+          placeholder="Enter your special password" required maxlength="256" autofocus
+          autocapitalize="none" spellcheck="false" />
+        <button class="password-toggle" id="toggle-password" type="button"
+          aria-label="Show password" aria-pressed="false" title="Show password">
+          <svg data-eye viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+          <svg data-eye-off viewBox="0 0 24 24" aria-hidden="true" hidden>
+            <path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8" />
+            <path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10 10 0 0 0 4-.8" />
+          </svg>
+        </button>
       </div>
       <button type="submit">Unlock my surprise <span aria-hidden="true">♡</span></button>
     </form>`;
   const messageBlock = message ? `<p class="message" role="alert">${message}</p>` : '';
 
-  return `<!doctype html>
+  const html = `<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
@@ -105,13 +118,13 @@ function loginPage({ error = '', missingConfiguration = false } = {}) {
   <title>A little secret awaits ♡</title>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&family=Great+Vibes&display=swap');
-    *{box-sizing:border-box}html{min-height:100%;background:#21152a}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:28px 18px;color:#fff7f0;font-family:'DM Sans',Arial,sans-serif;overflow:hidden;background:radial-gradient(ellipse at 18% 14%,rgba(173,102,139,.26),transparent 34%),radial-gradient(ellipse at 82% 83%,rgba(206,160,116,.16),transparent 32%),linear-gradient(135deg,#1c1425,#38233e 54%,#4b2c45)}
+    *{box-sizing:border-box}html{min-height:100%;background:#21152a;overflow-x:hidden}body{margin:0;min-height:100vh;min-height:100svh;display:flex;align-items:center;justify-content:center;padding:max(28px,env(safe-area-inset-top)) 18px max(28px,env(safe-area-inset-bottom));color:#fff7f0;font-family:'DM Sans',Arial,sans-serif;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;background:radial-gradient(ellipse at 18% 14%,rgba(173,102,139,.26),transparent 34%),radial-gradient(ellipse at 82% 83%,rgba(206,160,116,.16),transparent 32%),linear-gradient(135deg,#1c1425,#38233e 54%,#4b2c45)}
     body:before,body:after{content:'✦';position:fixed;color:rgba(255,226,231,.34);font-size:22px;animation:twinkle 3.4s ease-in-out infinite}body:before{top:13%;left:13%}body:after{right:14%;bottom:14%;font-size:30px;animation-delay:1.2s}
     .orb{position:fixed;width:320px;height:320px;border-radius:50%;filter:blur(2px);border:1px solid rgba(255,225,232,.12);box-shadow:0 0 90px rgba(222,157,183,.08),inset 0 0 70px rgba(222,157,183,.06);pointer-events:none}.orb.one{top:-190px;right:-110px}.orb.two{bottom:-225px;left:-140px;width:430px;height:430px}
-    .panel{position:relative;width:min(100%,460px);padding:clamp(30px,7vw,56px) clamp(24px,7vw,58px) 38px;text-align:center;border:1px solid rgba(255,235,232,.24);border-radius:6px;background:linear-gradient(145deg,rgba(255,255,255,.105),rgba(255,255,255,.035));box-shadow:0 30px 100px rgba(8,4,14,.35),inset 0 1px 0 rgba(255,255,255,.12);backdrop-filter:blur(18px);animation:arrive 1.15s cubic-bezier(.2,.75,.2,1) both}
+    .panel{position:relative;flex:0 0 auto;margin:auto;width:min(100%,460px);padding:clamp(30px,7vw,56px) clamp(24px,7vw,58px) 38px;text-align:center;border:1px solid rgba(255,235,232,.24);border-radius:6px;background:linear-gradient(145deg,rgba(255,255,255,.105),rgba(255,255,255,.035));box-shadow:0 30px 100px rgba(8,4,14,.35),inset 0 1px 0 rgba(255,255,255,.12);backdrop-filter:blur(18px);animation:arrive 1.15s cubic-bezier(.2,.75,.2,1) both}
     .seal{width:58px;height:58px;margin:0 auto 22px;display:grid;place-items:center;border:1px solid rgba(239,190,203,.68);border-radius:50%;color:#f2bfd0;font:32px 'Cormorant Garamond',Georgia,serif;box-shadow:0 0 30px rgba(226,158,187,.15)}
-    .eyebrow{margin:0 0 14px;color:#e9bac9;font-size:9px;font-weight:600;letter-spacing:.25em;text-transform:uppercase}.headline{margin:0;color:#fff5ef;font:500 clamp(42px,10vw,57px)/.98 'Cormorant Garamond',Georgia,serif;letter-spacing:-.025em}.headline em{color:#f1bfd0;font-weight:500}.sub{max-width:310px;margin:18px auto 26px;color:rgba(255,241,235,.76);font:italic 19px/1.5 'Cormorant Garamond',Georgia,serif}.login-form{text-align:left}.login-form label{display:block;margin:0 0 9px;color:#f4dbe2;font-size:10px;letter-spacing:.13em;text-transform:uppercase}.input-wrap{position:relative}.input-wrap input{width:100%;height:52px;padding:0 46px 0 16px;border:1px solid rgba(245,216,226,.35);border-radius:3px;outline:none;background:rgba(20,12,27,.32);color:#fff8f2;font:14px 'DM Sans',Arial,sans-serif;transition:border-color .25s,box-shadow .25s}.input-wrap input::placeholder{color:rgba(255,239,239,.43)}.input-wrap input:focus{border-color:#e8b6c8;box-shadow:0 0 0 3px rgba(232,182,200,.12)}.input-wrap span{position:absolute;top:50%;right:16px;transform:translateY(-50%);color:#e7b2c4;font-size:19px;pointer-events:none}
-    .login-form button{width:100%;height:52px;margin-top:14px;border:0;border-radius:3px;background:linear-gradient(105deg,#e9c19b,#e3aebe 52%,#cc91a8);color:#38233e;font:600 10px 'DM Sans',Arial,sans-serif;letter-spacing:.15em;text-transform:uppercase;cursor:pointer;box-shadow:0 10px 26px rgba(8,4,14,.2);transition:transform .25s,filter .25s,box-shadow .25s}.login-form button:hover{transform:translateY(-2px);filter:brightness(1.06);box-shadow:0 14px 30px rgba(8,4,14,.28)}.login-form button span{margin-left:7px;font-size:16px}.message{margin:16px 0 0;color:#ffd3db;font-size:12px;line-height:1.6}.credit{margin:30px 0 0;color:rgba(255,236,231,.47);font-size:8px;letter-spacing:.18em;text-transform:uppercase}.credit b{color:#e8b6c8;font-weight:600}.whisper{margin:12px 0 0;color:rgba(255,236,231,.52);font:italic 18px 'Great Vibes',cursive}
+    .eyebrow{margin:0 0 14px;color:#e9bac9;font-size:9px;font-weight:600;letter-spacing:.25em;text-transform:uppercase}.headline{margin:0;color:#fff5ef;font:500 clamp(42px,10vw,57px)/.98 'Cormorant Garamond',Georgia,serif;letter-spacing:-.025em}.headline em{color:#f1bfd0;font-weight:500}.sub{max-width:310px;margin:18px auto 26px;color:rgba(255,241,235,.76);font:italic 19px/1.5 'Cormorant Garamond',Georgia,serif}.login-form{text-align:left}.login-form label{display:block;margin:0 0 9px;color:#f4dbe2;font-size:10px;letter-spacing:.13em;text-transform:uppercase}.input-wrap{position:relative}.input-wrap input{width:100%;height:52px;padding:0 46px 0 16px;border:1px solid rgba(245,216,226,.35);border-radius:3px;outline:none;background:rgba(20,12,27,.32);color:#fff8f2;font:14px 'DM Sans',Arial,sans-serif;transition:border-color .25s,box-shadow .25s}.input-wrap input::placeholder{color:rgba(255,239,239,.43)}.input-wrap input:focus{border-color:#e8b6c8;box-shadow:0 0 0 3px rgba(232,182,200,.12)}.password-toggle{position:absolute;top:50%;right:9px;transform:translateY(-50%);width:36px;height:36px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:transparent;color:#e7b2c4;cursor:pointer;transition:background .2s,color .2s}.password-toggle:hover{background:rgba(232,182,200,.12);color:#ffe2ec}.password-toggle:focus-visible{outline:2px solid #e8b6c8;outline-offset:2px}.password-toggle svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.password-toggle svg[hidden]{display:none}
+    .login-form button[type="submit"]{width:100%;height:52px;margin-top:14px;border:0;border-radius:3px;background:linear-gradient(105deg,#e9c19b,#e3aebe 52%,#cc91a8);color:#38233e;font:600 10px 'DM Sans',Arial,sans-serif;letter-spacing:.15em;text-transform:uppercase;cursor:pointer;box-shadow:0 10px 26px rgba(8,4,14,.2);transition:transform .25s,filter .25s,box-shadow .25s}.login-form button[type="submit"]:hover{transform:translateY(-2px);filter:brightness(1.06);box-shadow:0 14px 30px rgba(8,4,14,.28)}.login-form button[type="submit"] span{margin-left:7px;font-size:16px}.message{margin:16px 0 0;color:#ffd3db;font-size:12px;line-height:1.6}.credit{margin:30px 0 0;color:rgba(255,236,231,.47);font-size:8px;letter-spacing:.18em;text-transform:uppercase}.credit b{color:#e8b6c8;font-weight:600}.whisper{margin:12px 0 0;color:rgba(255,236,231,.52);font:italic 18px 'Great Vibes',cursive}
     @keyframes arrive{from{opacity:0;transform:translateY(20px) scale(.985);filter:blur(5px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}@keyframes twinkle{0%,100%{opacity:.25;transform:scale(.85) rotate(0)}50%{opacity:.95;transform:scale(1.18) rotate(18deg)}}
     @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
   </style>
@@ -128,8 +141,28 @@ function loginPage({ error = '', missingConfiguration = false } = {}) {
     <p class="credit">Thoughtfully created by <b>Lehi Daniel</b></p>
     <p class="whisper">A universe of love is waiting...</p>
   </main>
+  <script nonce="${nonce}">
+    (() => {
+      const passwordInput = document.getElementById('password');
+      const toggleButton = document.getElementById('toggle-password');
+      if (!passwordInput || !toggleButton) return;
+      const eyeIcon = toggleButton.querySelector('[data-eye]');
+      const eyeOffIcon = toggleButton.querySelector('[data-eye-off]');
+      toggleButton.addEventListener('click', () => {
+        const shouldReveal = passwordInput.type === 'password';
+        passwordInput.type = shouldReveal ? 'text' : 'password';
+        toggleButton.setAttribute('aria-pressed', String(shouldReveal));
+        toggleButton.setAttribute('aria-label', shouldReveal ? 'Hide password' : 'Show password');
+        toggleButton.title = shouldReveal ? 'Hide password' : 'Show password';
+        eyeIcon.hidden = shouldReveal;
+        eyeOffIcon.hidden = !shouldReveal;
+        passwordInput.focus({ preventScroll: true });
+      });
+    })();
+  </script>
 </body>
 </html>`;
+  return { html, nonce };
 }
 
 function redirect(location, headers = {}) {

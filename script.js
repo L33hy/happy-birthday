@@ -199,7 +199,7 @@ const setupQrCode = () => {
     qrContainer.innerHTML = '';
     qrFallback.style.display = 'grid';
     downloadButton.disabled = true;
-    qrStatus.textContent = 'This preview uses a local address. After publishing on GitHub Pages, the code will point to your live website.';
+    qrStatus.textContent = 'Your private website link will appear here after your Cloudflare Pages deployment is live.';
   } else if (typeof window.QRCode !== 'function') {
     qrStatus.textContent = 'The QR code library could not load. Check your internet connection and refresh this page.';
     downloadButton.disabled = true;
@@ -215,7 +215,7 @@ const setupQrCode = () => {
     });
     qrFallback.style.display = 'none';
     downloadButton.disabled = false;
-    qrStatus.textContent = 'Your live website link is encoded in this QR code. Save it and share the surprise.';
+    qrStatus.textContent = 'Your protected website link is encoded in this QR code. Save it and share the surprise.';
   }
 
   downloadButton.addEventListener('click', () => {
@@ -234,7 +234,7 @@ const setupQrCode = () => {
 
   copyButton.addEventListener('click', async () => {
     if (!isPublished) {
-      toast('Publish on GitHub Pages first, then copy the live link to share it with her.');
+      toast('Publish your protected website first, then copy its private link to share it with her.');
       return;
     }
     try {

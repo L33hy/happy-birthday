@@ -214,6 +214,8 @@ button { font: inherit; }
 .footer-script { font: 37px var(--script); color: #e7acba; margin: 0 0 18px; }
 .footer-small { color: rgba(255,241,233,.54); font-size: 8px; letter-spacing: .2em; }
 .footer-small span { color: #e5aab9; }
+.lock-surprise { display: inline-block; margin-top: 25px; margin-right: 22px; color: rgba(255,241,233,.58); font-size: 8px; letter-spacing: .17em; border-bottom: 1px solid rgba(255,241,233,.22); padding-bottom: 5px; transition: color .2s; }
+.lock-surprise:hover { color: #f1c3cd; }
 .back-top { display: inline-block; margin-top: 25px; color: rgba(255,241,233,.7); font-size: 8px; letter-spacing: .17em; border-bottom: 1px solid rgba(255,241,233,.3); padding-bottom: 5px; transition: color .2s; }
 .back-top:hover { color: #fff; }
 .footer-credit { margin: 16px 0 0; color: rgba(255,241,233,.52); font-size: 9px; letter-spacing: .05em; }

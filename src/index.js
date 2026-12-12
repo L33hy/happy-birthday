@@ -59,11 +59,11 @@ async function hasValidSession(request, env) {
   return constantTimeEqual(suppliedSignature, expectedSignature);
 }
 
-function clearCookie() {
+function cookieToClear() {
   return `${COOKIE_NAME}=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0`;
 }
 
-function htmlResponse(html, status = 200, extraHeaders = {}) {
+function loginResponse(html, status = 200, extraHeaders = {}) {
   const headers = new Headers({
     'Content-Type': 'text/html; charset=utf-8',
     'Cache-Control': 'no-store, private, max-age=0',
@@ -71,6 +71,7 @@ function htmlResponse(html, status = 200, extraHeaders = {}) {
     'X-Content-Type-Options': 'nosniff',
     'X-Frame-Options': 'DENY',
     'Referrer-Policy': 'no-referrer',
+    'X-Robots-Tag': 'noindex, nofollow, noarchive',
     'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
     ...extraHeaders
   });
@@ -131,81 +132,117 @@ function loginPage({ error = '', missingConfiguration = false } = {}) {
 </html>`;
 }
 
-function redirect(url, headers = {}) {
-  return new Response(null, { status: 303, headers: { Location: url, ...headers } });
+function redirect(location, headers = {}) {
+  return new Response(null, {
+    status: 303,
+    headers: { Location: location, ...headers }
+  });
 }
 
-export async function onRequest(context) {
-  const { request, env } = context;
-  const url = new URL(request.url);
-  const isHttps = url.protocol === 'https:';
-
-  // Fail closed: never serve the birthday content if secrets have not been configured.
-  if (!env.SITE_PASSWORD || !env.SESSION_SECRET || env.SESSION_SECRET.length < 32) {
-    return htmlResponse(loginPage({ missingConfiguration: true }), 503);
-  }
-
-  if (url.pathname === '/_auth/logout') {
-    return redirect('/', { 'Set-Cookie': clearCookie(), 'Cache-Control': 'no-store' });
-  }
-
-  const authenticated = await hasValidSession(request, env);
-
-  if (url.pathname === '/_auth/login' && request.method === 'POST') {
-    const origin = request.headers.get('Origin');
-    if (origin && origin !== url.origin) {
-      return htmlResponse(loginPage({ error: 'That request could not be verified. Please try again.' }), 403);
-    }
-
-    let submittedPassword = '';
-    try {
-      const form = await request.formData();
-      const value = form.get('password');
-      if (typeof value === 'string' && value.length <= 256) submittedPassword = value;
-    } catch {
-      return htmlResponse(loginPage({ error: 'Please enter your password and try again.' }), 400);
-    }
-
-    if (!constantTimeEqual(submittedPassword, env.SITE_PASSWORD)) {
-      return htmlResponse(loginPage({ error: 'That is not quite right, lovely. Please try again. ♡' }), 401, {
-        'Set-Cookie': clearCookie()
-      });
-    }
-
-    const expiresAt = Math.floor(Date.now() / 1000) + SESSION_SECONDS;
-    const signature = await signSession(expiresAt, env);
-    const cookieValue = `${expiresAt}.${signature}`;
-    const secureFlag = isHttps ? '; Secure' : '';
-    return redirect('/', {
-      'Set-Cookie': `${COOKIE_NAME}=${cookieValue}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${SESSION_SECONDS}${secureFlag}`,
-      'Cache-Control': 'no-store'
-    });
-  }
-
-  if (url.pathname === '/_auth/login' && request.method !== 'GET') {
-    return htmlResponse(loginPage({ error: 'Please use the password form to unlock this surprise.' }), 405, {
-      Allow: 'GET, POST'
-    });
-  }
-
-  if (!authenticated) {
-    return htmlResponse(loginPage(), 200, { 'Set-Cookie': clearCookie() });
-  }
-
-  if (url.pathname === '/_auth/login') return redirect('/');
-
-  // Avoid storing the private page or its assets in a shared browser/proxy cache.
-  const response = await context.next();
-  const protectedHeaders = new Headers(response.headers);
-  protectedHeaders.set('Cache-Control', 'private, no-store, max-age=0');
-  protectedHeaders.set('Pragma', 'no-cache');
-  protectedHeaders.set('X-Content-Type-Options', 'nosniff');
-  protectedHeaders.set('X-Frame-Options', 'DENY');
-  protectedHeaders.set('Referrer-Policy', 'no-referrer');
-  protectedHeaders.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
+function withPrivateHeaders(response) {
+  const headers = new Headers(response.headers);
+  headers.set('Cache-Control', 'private, no-store, max-age=0');
+  headers.set('Pragma', 'no-cache');
+  headers.set('X-Content-Type-Options', 'nosniff');
+  headers.set('X-Frame-Options', 'DENY');
+  headers.set('Referrer-Policy', 'no-referrer');
+  headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
   return new Response(response.body, {
     status: response.status,
     statusText: response.statusText,
-    headers: protectedHeaders
+    headers
   });
 }
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+
+    // Fail closed: do not serve any page or static file until both secrets exist.
+    if (!env.SITE_PASSWORD || !env.SESSION_SECRET || env.SESSION_SECRET.length < 32) {
+      return loginResponse(loginPage({ missingConfiguration: true }), 503);
+    }
+
+    if (url.pathname === '/_auth/logout') {
+      return redirect('/', {
+        'Set-Cookie': cookieToClear(),
+        'Cache-Control': 'no-store'
+      });
+    }
+
+    if (url.pathname === '/_auth/login' && request.method === 'POST') {
+      const origin = request.headers.get('Origin');
+      if (origin && origin !== url.origin) {
+        return loginResponse(loginPage({ error: 'That request could not be verified. Please try again.' }), 403);
+      }
+
+      let submittedPassword = '';
+      try {
+        const contentLength = Number(request.headers.get('Content-Length') || '0');
+        if (contentLength > 4096) {
+          return loginResponse(loginPage({ error: 'Please enter your password and try again.' }), 413);
+        }
+        const form = await request.formData();
+        const value = form.get('password');
+        if (typeof value === 'string' && value.length <= 256) submittedPassword = value;
+      } catch {
+        return loginResponse(loginPage({ error: 'Please enter your password and try again.' }), 400);
+      }
+
+      if (!constantTimeEqual(submittedPassword, env.SITE_PASSWORD)) {
+        return loginResponse(loginPage({ error: 'That is not quite right, lovely. Please try again. ♡' }), 401, {
+          'Set-Cookie': cookieToClear()
+        });
+      }
+
+      const expiresAt = Math.floor(Date.now() / 1000) + SESSION_SECONDS;
+      const signature = await signSession(expiresAt, env);
+      const cookieValue = `${expiresAt}.${signature}`;
+      return redirect('/', {
+        'Set-Cookie': `${COOKIE_NAME}=${cookieValue}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${SESSION_SECONDS}`,
+        'Cache-Control': 'no-store'
+      });
+    }
+
+    if (url.pathname.startsWith('/_auth/')) {
+      return loginResponse(loginPage({ error: 'That link is not available. Please try again.' }), 404);
+    }
+
+    const token = getCookie(request, COOKIE_NAME);
+    let authenticated = false;
+    if (token && token.includes('.')) {
+      const [expiryText, suppliedSignature] = token.split('.', 2);
+      const expiresAt = Number(expiryText);
+      const now = Math.floor(Date.now() / 1000);
+      if (Number.isSafeInteger(expiresAt) && expiresAt > now && expiresAt <= now + SESSION_SECONDS + 60) {
+        const expectedSignature = await signSession(expiresAt, env);
+        authenticated = constantTimeEqual(suppliedSignature, expectedSignature);
+      }
+    }
+
+    if (!authenticated) {
+      return loginResponse(loginPage(), 200, { 'Set-Cookie': cookieToClear() });
+    }
+
+    if (request.method !== 'GET' && request.method !== 'HEAD') {
+      return new Response('Method not allowed', {
+        status: 405,
+        headers: { Allow: 'GET, HEAD', 'Cache-Control': 'no-store' }
+      });
+    }
+
+    if (!env.ASSETS) {
+      return new Response('Static asset binding is missing. Check wrangler.jsonc.', {
+        status: 500,
+        headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' }
+      });
+    }
+
+    // Cloudflare Workers Static Assets are protected because run_worker_first is true.
+    // Map the site root to the static index document explicitly.
+    if (url.pathname === '/') url.pathname = '/index.html';
+    const assetRequest = new Request(url.toString(), request);
+    const assetResponse = await env.ASSETS.fetch(assetRequest);
+    return withPrivateHeaders(assetResponse);
+  }
+};

@@ -199,7 +199,7 @@ const setupQrCode = () => {
     qrContainer.innerHTML = '';
     qrFallback.style.display = 'grid';
     downloadButton.disabled = true;
-    qrStatus.textContent = 'Your private website link will appear here after your Cloudflare Pages deployment is live.';
+    qrStatus.textContent = 'Your private website link will appear here after your Cloudflare deployment is live.';
   } else if (typeof window.QRCode !== 'function') {
     qrStatus.textContent = 'The QR code library could not load. Check your internet connection and refresh this page.';
     downloadButton.disabled = true;

@@ -12,6 +12,133 @@
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <meta name="apple-mobile-web-app-title" content="A Little Universe of You" />
   <link rel="stylesheet" href="styles.css?v=20261212-2" />
+
+  <style id="personal-photo-layout">
+    /* Personal photo gallery: a gently staggered editorial layout for all ten memories. */
+    .personal-gallery-grid {
+      max-width: 1100px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 38px 24px;
+      align-items: start;
+    }
+    .personal-gallery-grid .gallery-item { min-width: 0; }
+    .personal-gallery-grid .gallery-photo {
+      height: 330px;
+      border: 7px solid rgba(255,255,255,.76);
+      border-radius: 5px 5px 34px 5px;
+      background: linear-gradient(140deg, #f0d7d9, #c9a9bb);
+      box-shadow: 0 16px 38px rgba(76,50,63,.14);
+    }
+    .personal-gallery-grid .gallery-tall .gallery-photo { height: 405px; }
+    .personal-gallery-grid .gallery-wide { grid-column: auto; margin-top: 0; }
+    .personal-gallery-grid .gallery-wide .gallery-photo { height: 330px; }
+    .personal-gallery-grid .gallery-item:nth-child(3n + 2) { margin-top: 34px; }
+    .personal-gallery-grid .gallery-item:nth-child(4n) .gallery-photo { height: 375px; }
+    .personal-gallery-grid .gallery-photo img {
+      object-fit: cover;
+      object-position: center 35%;
+      transition: transform .75s cubic-bezier(.2,.7,.2,1), filter .75s ease;
+    }
+    .personal-gallery-grid .gallery-item:hover .gallery-photo img {
+      transform: scale(1.045);
+      filter: saturate(1.04);
+    }
+    .personal-gallery-grid .gallery-item figcaption { min-height: 64px; }
+    .personal-gallery-grid .gallery-item figcaption span { font-size: 8px; }
+    .personal-gallery-grid .gallery-item figcaption b { font-size: 21px; line-height: 1.15; }
+
+    /* The first chapter carries the couple photograph as a keepsake. */
+    .timeline-item.timeline-featured {
+      grid-template-columns: 50px minmax(0, 1fr) minmax(220px, 300px);
+      column-gap: 24px;
+      row-gap: 12px;
+      align-items: center;
+      padding-top: 30px;
+      padding-bottom: 38px;
+    }
+    .timeline-featured .timeline-marker { grid-column: 1; grid-row: 1; }
+    .timeline-featured .timeline-copy { grid-column: 2; grid-row: 1; }
+    .timeline-featured .timeline-photo {
+      grid-column: 3;
+      grid-row: 1 / span 2;
+      margin: 0;
+      align-self: center;
+      max-width: 300px;
+    }
+    .timeline-featured .timeline-photo img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      object-fit: cover;
+      object-position: center 30%;
+      border: 8px solid #fff;
+      border-radius: 3px;
+      box-shadow: 0 16px 38px rgba(64,43,60,.16);
+      transform: rotate(1.2deg);
+      transition: transform .65s cubic-bezier(.2,.7,.2,1), box-shadow .65s ease;
+    }
+    .timeline-featured .timeline-photo:hover img {
+      transform: rotate(0deg) translateY(-4px);
+      box-shadow: 0 22px 46px rgba(64,43,60,.2);
+    }
+    .timeline-featured .timeline-photo figcaption {
+      margin-top: 12px;
+      color: #987889;
+      text-align: center;
+      font: italic 15px/1.4 var(--serif);
+    }
+    .timeline-featured .timeline-date {
+      grid-column: 2;
+      grid-row: 2;
+      text-align: left;
+      align-self: start;
+      margin-top: 5px;
+    }
+
+    @media (max-width: 900px) {
+      .personal-gallery-grid { gap: 30px 17px; }
+      .personal-gallery-grid .gallery-photo { height: 300px; }
+      .personal-gallery-grid .gallery-tall .gallery-photo { height: 365px; }
+      .timeline-item.timeline-featured {
+        grid-template-columns: 45px minmax(0, 1fr) minmax(190px, 255px);
+        column-gap: 16px;
+      }
+    }
+    @media (max-width: 720px) {
+      .personal-gallery-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 26px 13px;
+      }
+      .personal-gallery-grid .gallery-photo { height: 235px; border-width: 5px; border-radius: 4px 4px 24px 4px; }
+      .personal-gallery-grid .gallery-tall .gallery-photo { height: 305px; }
+      .personal-gallery-grid .gallery-item:nth-child(3n + 2) { margin-top: 0; }
+      .personal-gallery-grid .gallery-item:nth-child(4n) .gallery-photo { height: 270px; }
+      .personal-gallery-grid .gallery-item figcaption { min-height: 60px; padding-top: 10px; }
+      .personal-gallery-grid .gallery-item figcaption b { font-size: 17px; }
+      .timeline-item.timeline-featured {
+        grid-template-columns: 42px minmax(0, 1fr);
+        gap: 12px 13px;
+        align-items: start;
+      }
+      .timeline-featured .timeline-marker { grid-column: 1; grid-row: 1; }
+      .timeline-featured .timeline-copy { grid-column: 2; grid-row: 1; }
+      .timeline-featured .timeline-photo {
+        grid-column: 2;
+        grid-row: 2;
+        width: min(100%, 360px);
+        max-width: 360px;
+        margin: 8px 0 4px;
+      }
+      .timeline-featured .timeline-date { grid-column: 2; grid-row: 3; margin-top: 0; }
+    }
+    @media (max-width: 390px) {
+      .personal-gallery-grid { gap: 22px 10px; }
+      .personal-gallery-grid .gallery-photo { height: 205px; }
+      .personal-gallery-grid .gallery-tall .gallery-photo { height: 265px; }
+      .personal-gallery-grid .gallery-item:nth-child(4n) .gallery-photo { height: 235px; }
+      .personal-gallery-grid .gallery-item figcaption b { font-size: 16px; }
+    }
+  </style>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script defer src="script.js?v=20261212-2"></script>
 </head>
@@ -55,7 +182,7 @@
         <div class="hero-spark spark-one">✦</div><div class="hero-spark spark-two">✧</div><div class="hero-spark spark-three">♡</div>
         <div class="hero-photo-frame">
           <div class="hero-photo" data-placeholder="Your favourite photo goes here">
-            <img src="images/hero.jpg" alt="A favourite photograph of the birthday girl" onerror="this.remove()" />
+            <img src="images/hero.webp" alt="Shayla smiling in a white top beside a leafy wall" fetchpriority="high" decoding="async" onerror="this.remove()" />
             <div class="photo-placeholder"><span>♡</span><small>YOUR FAVOURITE PHOTO</small></div>
           </div>
           <div class="photo-caption">the prettiest part of my story</div>
@@ -120,12 +247,77 @@
         <h2>Our moments, <em>framed forever.</em></h2>
         <p>Some of my favourite pictures of you. Each one is a little story I keep close to my heart.</p>
       </div>
-      <div class="gallery-grid">
-        <figure class="gallery-item gallery-tall reveal"><div class="gallery-photo" style="--placeholder:#e9b9bd"><img src="images/moment-01.jpg" alt="A favourite memory together" onerror="this.remove()"><span class="gallery-placeholder">♡</span></div><figcaption><span>01 / THE BEGINNING</span><b>One of my favourite days</b></figcaption></figure>
-        <figure class="gallery-item reveal"><div class="gallery-photo" style="--placeholder:#d5b6c9"><img src="images/moment-02.jpg" alt="A joyful memory" onerror="this.remove()"><span class="gallery-placeholder">✿</span></div><figcaption><span>02 / YOUR SMILE</span><b>My favourite view</b></figcaption></figure>
-        <figure class="gallery-item reveal"><div class="gallery-photo" style="--placeholder:#e8c9a9"><img src="images/moment-03.jpg" alt="A special moment" onerror="this.remove()"><span class="gallery-placeholder">✧</span></div><figcaption><span>03 / THE LITTLE THINGS</span><b>Moments I keep close</b></figcaption></figure>
-        <figure class="gallery-item reveal"><div class="gallery-photo" style="--placeholder:#c6c8d9"><img src="images/moment-04.jpg" alt="A beautiful memory" onerror="this.remove()"><span class="gallery-placeholder">☾</span></div><figcaption><span>04 / OUR ADVENTURES</span><b>Anywhere with you</b></figcaption></figure>
-        <figure class="gallery-item gallery-wide reveal"><div class="gallery-photo" style="--placeholder:#d8b7a8"><img src="images/moment-05.jpg" alt="A favourite photograph" onerror="this.remove()"><span class="gallery-placeholder">∞</span></div><figcaption><span>05 / ALWAYS AND AGAIN</span><b>To many more memories</b></figcaption></figure>
+      <div class="gallery-grid personal-gallery-grid">
+        <figure class="gallery-item gallery-tall reveal">
+          <div class="gallery-photo" style="--placeholder:#d5b6c9">
+            <img src="images/moment-01.webp" alt="A close, playful selfie of the two of you together" loading="lazy" decoding="async" onerror="this.remove()" />
+            <span class="gallery-placeholder">♡</span>
+          </div>
+          <figcaption><span>01 / SIDE BY SIDE</span><b>My favourite kind of together</b></figcaption>
+        </figure>
+        <figure class="gallery-item reveal">
+          <div class="gallery-photo" style="--placeholder:#e8c9a9">
+            <img src="images/moment-02.webp" alt="Shayla smiling outdoors in a patterned dress" loading="lazy" decoding="async" onerror="this.remove()" />
+            <span class="gallery-placeholder">✿</span>
+          </div>
+          <figcaption><span>02 / A LITTLE SUNSHINE</span><b>You make the day brighter</b></figcaption>
+        </figure>
+        <figure class="gallery-item reveal">
+          <div class="gallery-photo" style="--placeholder:#c6c8d9">
+            <img src="images/moment-03.webp" alt="Shayla smiling in a blue and white striped shirt" loading="lazy" decoding="async" onerror="this.remove()" />
+            <span class="gallery-placeholder">✧</span>
+          </div>
+          <figcaption><span>03 / THAT SMILE</span><b>A view I never get tired of</b></figcaption>
+        </figure>
+        <figure class="gallery-item gallery-tall reveal">
+          <div class="gallery-photo" style="--placeholder:#bfd2d0">
+            <img src="images/moment-04.webp" alt="Shayla smiling in a blue football shirt" loading="lazy" decoding="async" onerror="this.remove()" />
+            <span class="gallery-placeholder">☼</span>
+          </div>
+          <figcaption><span>04 / PURE JOY</span><b>Your happiness looks beautiful</b></figcaption>
+        </figure>
+        <figure class="gallery-item reveal">
+          <div class="gallery-photo" style="--placeholder:#d8b7a8">
+            <img src="images/moment-05.webp" alt="A sunny outdoor selfie of Shayla" loading="lazy" decoding="async" onerror="this.remove()" />
+            <span class="gallery-placeholder">☾</span>
+          </div>
+          <figcaption><span>05 / SUNLIT MOMENTS</span><b>A little moment in the sunshine</b></figcaption>
+        </figure>
+        <figure class="gallery-item reveal">
+          <div class="gallery-photo" style="--placeholder:#e4c1ca">
+            <img src="images/moment-06.webp" alt="Shayla smiling in a black dress outdoors" loading="lazy" decoding="async" onerror="this.remove()" />
+            <span class="gallery-placeholder">✦</span>
+          </div>
+          <figcaption><span>06 / YOUR OWN SPARKLE</span><b>Grace, confidence and you</b></figcaption>
+        </figure>
+        <figure class="gallery-item gallery-tall reveal">
+          <div class="gallery-photo" style="--placeholder:#e7d5c7">
+            <img src="images/moment-07.webp" alt="Shayla in a white blouse with burgundy braids, smiling and making a peace sign" loading="lazy" decoding="async" onerror="this.remove()" />
+            <span class="gallery-placeholder">♡</span>
+          </div>
+          <figcaption><span>07 / A LITTLE PLAYFULNESS</span><b>Your joy is contagious</b></figcaption>
+        </figure>
+        <figure class="gallery-item reveal">
+          <div class="gallery-photo" style="--placeholder:#d9c4d6">
+            <img src="images/moment-08.webp" alt="Shayla laughing in a white blouse" loading="lazy" decoding="async" onerror="this.remove()" />
+            <span class="gallery-placeholder">❀</span>
+          </div>
+          <figcaption><span>08 / THAT LAUGH</span><b>A sound I would bottle</b></figcaption>
+        </figure>
+        <figure class="gallery-item reveal">
+          <div class="gallery-photo" style="--placeholder:#b9c9e3">
+            <img src="images/moment-09.webp" alt="Shayla with natural curly hair in a blue shirt" loading="lazy" decoding="async" onerror="this.remove()" />
+            <span class="gallery-placeholder">∞</span>
+          </div>
+          <figcaption><span>09 / EVERY VERSION OF YOU</span><b>Beautiful in your own way</b></figcaption>
+        </figure>
+        <figure class="gallery-item gallery-tall reveal">
+          <div class="gallery-photo" style="--placeholder:#e7b88f">
+            <img src="images/moment-10.webp" alt="Shayla taking a mirror selfie in an orange top" loading="lazy" decoding="async" onerror="this.remove()" />
+            <span class="gallery-placeholder">✧</span>
+          </div>
+          <figcaption><span>10 / CAUGHT IN YOUR GLOW</span><b>Simply, unmistakably you</b></figcaption>
+        </figure>
       </div>
       <div class="gallery-note"><span>♡</span> Every picture has a thousand words. These are just a few of mine.</div>
     </section>
@@ -137,7 +329,19 @@
         <p>Make these milestones your own. The best chapters are still ahead.</p>
       </div>
       <div class="timeline">
-        <article class="timeline-item reveal"><div class="timeline-marker">01</div><div class="timeline-copy"><span>THE FIRST HELLO</span><h3>When our story began</h3><p>Somehow, one ordinary moment at Goningora chapel became a memory I never wanted to forget.</p></div><div class="timeline-date">A BEAUTIFUL BEGINNING</div></article>
+        <article class="timeline-item timeline-featured reveal">
+          <div class="timeline-marker">01</div>
+          <div class="timeline-copy">
+            <span>THE FIRST HELLO</span>
+            <h3>When our story began</h3>
+            <p>Somehow, one ordinary moment at Goningora chapel became a memory I never wanted to forget.</p>
+          </div>
+          <figure class="timeline-photo">
+            <img src="images/timeline-us.webp" alt="Lehi in a white shirt standing beside Shayla in a colourful patterned blouse" loading="lazy" decoding="async" onerror="this.remove()" />
+            <figcaption>One frame, two people, a memory I keep close. ♡</figcaption>
+          </figure>
+          <div class="timeline-date">A BEAUTIFUL BEGINNING</div>
+        </article>
         <article class="timeline-item reveal"><div class="timeline-marker">02</div><div class="timeline-copy"><span>THE LITTLE MOMENTS</span><h3>All the reasons to smile</h3><p>The late night talks, the laughter, our beautiful dates, the silly moments, and the memories that quietly became priceless.</p></div><div class="timeline-date">MY FAVOURITE DETAILS</div></article>
         <article class="timeline-item reveal"><div class="timeline-marker">03</div><div class="timeline-copy"><span>WHAT COMES NEXT</span><h3>A thousand more tomorrows</h3><p>More places to see, more dreams to cheer for, and more beautiful moments to celebrate.</p></div><div class="timeline-date">TO BE CONTINUED…</div></article>
       </div>

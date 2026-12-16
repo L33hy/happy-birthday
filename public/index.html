@@ -138,7 +138,127 @@
       .personal-gallery-grid .gallery-item:nth-child(4n) .gallery-photo { height: 235px; }
       .personal-gallery-grid .gallery-item figcaption b { font-size: 16px; }
     }
-  </style>
+  
+
+    /* A matching book menu, revealed on hover/focus and tappable on phones. */
+    .book-menu { position: relative; flex: 0 0 auto; z-index: 65; }
+    .book-button {
+      border: 1px solid rgba(255,255,255,.30);
+      background: rgba(255,255,255,.07);
+      color: #fff8f0;
+      padding: 10px 14px;
+      border-radius: 50px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font: 600 10px/1.2 var(--sans);
+      letter-spacing: .10em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background .25s ease, border-color .25s ease, transform .25s ease;
+    }
+    .book-button:hover, .book-menu.is-open .book-button {
+      background: rgba(255,255,255,.16);
+      border-color: rgba(255,255,255,.55);
+      transform: translateY(-1px);
+    }
+    .book-button-icon { color: #f0bfd0; font-size: 15px; line-height: 1; }
+    .book-caret { color: #e9b8ca; font-size: 15px; transition: transform .25s ease; }
+    .book-menu:hover .book-caret, .book-menu.is-open .book-caret { transform: rotate(180deg); }
+    .book-dropdown {
+      position: absolute;
+      top: calc(100% + 14px);
+      right: 0;
+      z-index: 80;
+      width: min(365px, calc(100vw - 28px));
+      padding: 23px 23px 18px;
+      border: 1px solid rgba(194,151,171,.42);
+      border-radius: 19px 19px 19px 5px;
+      color: #493746;
+      background: linear-gradient(145deg, #fffaf7 0%, #f8eaf0 55%, #f1e2ed 100%);
+      box-shadow: 0 20px 55px rgba(15,7,20,.30), inset 0 1px 0 rgba(255,255,255,.9);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translateY(10px) scale(.985);
+      transform-origin: top right;
+      transition: opacity .28s ease, transform .35s cubic-bezier(.2,.7,.2,1), visibility .28s ease;
+    }
+    .book-menu:hover .book-dropdown,
+    .book-menu.has-focus .book-dropdown,
+    .book-menu.is-open .book-dropdown {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+    }
+    .book-dropdown::before {
+      content: "";
+      position: absolute;
+      top: -7px;
+      right: 31px;
+      width: 13px;
+      height: 13px;
+      background: #fffaf7;
+      border-left: 1px solid rgba(194,151,171,.42);
+      border-top: 1px solid rgba(194,151,171,.42);
+      transform: rotate(45deg);
+    }
+    .book-dropdown-kicker {
+      margin: 0 0 8px;
+      color: #a36f89;
+      font: 700 9px/1.4 var(--sans);
+      letter-spacing: .19em;
+    }
+    .book-dropdown h3 {
+      margin: 0 0 9px;
+      color: #38263a;
+      font: 600 29px/1.02 var(--serif);
+    }
+    .book-dropdown > p:not(.book-dropdown-kicker):not(.book-file-note) {
+      margin: 0;
+      color: #665363;
+      font: 400 13px/1.65 var(--sans);
+    }
+    .book-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 17px; }
+    .book-action {
+      min-height: 43px;
+      padding: 11px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-radius: 10px;
+      text-decoration: none;
+      font: 700 10px/1.2 var(--sans);
+      letter-spacing: .04em;
+      transition: transform .22s ease, box-shadow .22s ease, background .22s ease;
+    }
+    .book-action:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(88,52,75,.14); }
+    .book-read { color: #fffaf7; background: linear-gradient(115deg, #77516e, #a66e8b); }
+    .book-download { color: #573c53; background: rgba(255,255,255,.78); border: 1px solid rgba(157,112,140,.32); }
+    .book-file-note { display: none; margin: 12px 0 0; color: #9b6880; font: italic 12px/1.5 var(--serif); }
+    .book-file-note.is-visible { display: block; }
+    .book-menu button:focus-visible, .book-action:focus-visible { outline: 2px solid #edbfd1; outline-offset: 4px; }
+    @media (max-width: 980px) {
+      .book-button { padding: 9px 11px; gap: 6px; font-size: 9px; }
+      .book-dropdown { width: min(350px, calc(100vw - 24px)); }
+    }
+    @media (max-width: 720px) {
+      .book-menu { position: static; }
+      .book-button { padding: 9px 10px; font-size: 8px; }
+      .book-dropdown { top: calc(100% + 8px); right: 4vw; width: min(365px, 92vw); }
+      .book-dropdown h3 { font-size: 27px; }
+    }
+    @media (max-width: 390px) {
+      .book-button { padding: 8px 9px; gap: 5px; }
+      .book-button-icon { font-size: 13px; }
+      .book-caret { font-size: 13px; }
+      .book-dropdown { right: 3vw; width: 94vw; padding: 20px 18px 16px; }
+    }
+</style>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script defer src="script.js?v=20261212-2"></script>
 </head>
@@ -159,6 +279,23 @@
       <a href="#moments">Our moments</a>
       <a href="#little-wish">Make a wish</a>
     </nav>
+    <div class="book-menu" id="bookMenu">
+      <button class="book-button" id="bookMenuToggle" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="bookMenuPanel">
+        <span class="book-button-icon" aria-hidden="true">▤</span>
+        <span>Our book</span>
+        <span class="book-caret" aria-hidden="true">⌄</span>
+      </button>
+      <div class="book-dropdown" id="bookMenuPanel" role="region" aria-label="A book from you, kept close">
+        <p class="book-dropdown-kicker">A LITTLE PIECE OF YOU</p>
+        <h3>Your words belong in our story.</h3>
+        <p>You wrote this book for me, so of course I had to give it a little home in our universe. I couldn't make a story about us and leave out something so lovely that came from you. Read it whenever you fancy a little reminder, or download a copy to keep close. And just so you know… I'm still your biggest fan, author Mma. 💌</p>
+        <div class="book-actions">
+          <a class="book-action book-read" href="books/our-little-book.pdf" target="_blank" rel="noopener noreferrer" data-book-action="read"><span>Read the book</span><span aria-hidden="true">↗</span></a>
+          <a class="book-action book-download" href="books/our-little-book.pdf" download="Our-Little-Book.pdf" data-book-action="download"><span>Download a copy</span><span aria-hidden="true">↓</span></a>
+        </div>
+        <p class="book-file-note" id="bookFileNote">Your book's little place is ready. The PDF will be added here soon. ♡</p>
+      </div>
+    </div>
     <button class="music-button" id="musicToggle" type="button" aria-label="Play our song">
       <span class="music-dot"></span><span id="musicLabel">Our song</span>
     </button>
@@ -202,7 +339,7 @@
     <section class="letter-section section-pad" id="letter">
       <div class="section-heading reveal">
         <p class="eyebrow dark-eyebrow">FROM MY HEART TO YOURS</p>
-        <h2>A letter to <em>My Shayla.</em></h2>
+        <h2>A letter for <em>My Shayla.</em></h2>
         <p>Because a birthday deserves more than just the words “happy birthday”.</p>
       </div>
       <div class="letter-wrap reveal">
@@ -393,5 +530,71 @@
   <button class="back-to-top" id="backToTop" type="button" aria-label="Scroll back to the top" title="Back to the top"><span aria-hidden="true">↑</span></button>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <div class="lightbox" id="lightbox" aria-hidden="true"><button class="lightbox-close" id="lightboxClose" type="button" aria-label="Close photograph">×</button><img id="lightboxImage" src="" alt="Expanded memory" /></div>
+
+  <script>
+    (() => {
+      const menu = document.getElementById('bookMenu');
+      const toggle = document.getElementById('bookMenuToggle');
+      const note = document.getElementById('bookFileNote');
+      if (!menu || !toggle) return;
+
+      const setOpen = (open) => {
+        menu.classList.toggle('is-open', open);
+        toggle.setAttribute('aria-expanded', String(open));
+      };
+
+      // Hover opens the menu on desktop; taps toggle it on touch screens.
+      toggle.addEventListener('click', (event) => {
+        event.preventDefault();
+        setOpen(!menu.classList.contains('is-open'));
+        menu.classList.remove('has-focus');
+      });
+      menu.addEventListener('mouseenter', () => toggle.setAttribute('aria-expanded', 'true'));
+      menu.addEventListener('mouseleave', () => {
+        if (!menu.classList.contains('is-open')) toggle.setAttribute('aria-expanded', 'false');
+      });
+      menu.addEventListener('focusin', () => {
+        menu.classList.add('has-focus');
+        toggle.setAttribute('aria-expanded', 'true');
+      });
+      menu.addEventListener('focusout', (event) => {
+        if (!menu.contains(event.relatedTarget)) {
+          menu.classList.remove('has-focus');
+          if (!menu.classList.contains('is-open')) toggle.setAttribute('aria-expanded', 'false');
+        }
+      });
+      document.addEventListener('click', (event) => {
+        if (!menu.contains(event.target)) setOpen(false);
+      });
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+          setOpen(false);
+          toggle.focus();
+        }
+      });
+
+      // Check whether the PDF has been uploaded yet. Native link behaviour is
+      // preserved once it exists, so browser PDF viewing and downloads work normally.
+      const bookLinks = [...menu.querySelectorAll('[data-book-action]')];
+      let bookAvailable = false;
+      const bookUrl = bookLinks[0]?.getAttribute('href');
+      if (bookUrl) {
+        fetch(bookUrl, { method: 'HEAD', cache: 'no-store', credentials: 'same-origin' })
+          .then((response) => { bookAvailable = response.ok; })
+          .catch(() => { bookAvailable = false; });
+      }
+      bookLinks.forEach((link) => {
+        link.addEventListener('click', (event) => {
+          if (bookAvailable) return;
+          event.preventDefault();
+          if (note) {
+            note.textContent = 'A tiny note from Lehi: your book file is not uploaded just yet. Add it to public/books as “our-little-book.pdf” and these options will be ready. ♡';
+            note.classList.add('is-visible');
+          }
+        });
+      });
+    })();
+  </script>
+
 </body>
 </html>
